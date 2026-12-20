@@ -10,7 +10,7 @@ from PIL import Image
 
 # Конвертируем картинку в C-массив:
 def convert(image_path, output_path, var_name="embedded_icon") -> None:
-    img = Image.open(image_path).convert("RGBA")
+    img = Image.open(image_path).convert("RGB")  # [RGBA | RGB].
     data = img.tobytes()
     width, height = img.size
 
@@ -27,20 +27,26 @@ def convert(image_path, output_path, var_name="embedded_icon") -> None:
 // Сгенерировано: image_to_rgba_array.py | By LukovDev 2025.
 //
 
+#pragma once
+
 
 // Подключаем:
 #include <stddef.h>
 #include <stdint.h>
 
+#pgr_placeholder_arduino_tg  // Макрос для AVR (проигнорируется на STM32/ESP32).
+
+
+// Размеры картинки:
+#define {var_name.upper()}_WIDTH  {width}
+#define {var_name.upper()}_HEIGHT {height}
 
 // Набор байтов картинки:
-const unsigned char {var_name}[] = {{
+const uint8_t {var_name}[] { "__attribute__((progmem))" if "AVR" in guard_name else "" } = {{
 {array_str}
 }};
 
-const size_t {var_name}_size = sizeof({var_name});  // Размер картинки в байтах.
-const int {var_name}_width  = {width};  // Ширина картинки.
-const int {var_name}_height = {height};  // Высота картинки.
+const size_t {var_name}_SIZE = sizeof({var_name});  // Размер картинки в байтах.
 """
 
     with open(output_path, "w", encoding="utf-8") as f:
